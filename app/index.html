@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đăng tin tuyển dụng</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;max-width:820px;margin:0 auto;padding:24px;background:#f5f6f8;color:#1c1e21}
+  h1{font-size:22px}
+  .card{background:#fff;border:1px solid #dfe1e5;border-radius:10px;padding:16px;margin-bottom:14px}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input[type=url],textarea{width:100%;box-sizing:border-box;padding:9px;border:1px solid #ccd0d5;border-radius:6px;font:inherit}
+  #drop{display:block;border:2px dashed #b9bec6;border-radius:8px;padding:22px;text-align:center;cursor:pointer;font-weight:400}
+  #drop.over{border-color:#1877f2;background:#eef5ff}
+  button{background:#1877f2;color:#fff;border:0;border-radius:6px;padding:9px 18px;font:inherit;cursor:pointer}
+  button.alt{background:#e4e6eb;color:#1c1e21}
+  button:disabled{opacity:.5;cursor:default}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .badge{float:right;font-size:13px;border-radius:20px;padding:1px 10px;background:#e4e6eb}
+  .DANG_CHAY{background:#dbeafe}.DA_DANG{background:#d1fadf}.CHO_DUYET,.CAN_HOI{background:#fff1c2}.BI_CHAN{background:#ffd9d6}
+  pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f5;border-radius:6px;padding:10px;max-height:320px;overflow:auto;font-size:13px}
+  #error{color:#c0271b}
+</style>
+</head>
+<body>
+<h1>Đăng tin tuyển dụng lên Facebook</h1>
+
+<div class="card">
+  <label>1. File JD (.docx, mỗi file một công việc)</label>
+  <label id="drop">Bấm để chọn hoặc kéo thả nhiều file vào đây
+    <input id="files" type="file" accept=".docx" multiple hidden></label>
+  <ul id="list"></ul>
+  <label for="page">2. Link Facebook Page</label>
+  <input id="page" type="url" placeholder="https://www.facebook.com/profile.php?id=...">
+  <div class="row">
+    <label style="font-weight:400;margin:0"><input id="auto" type="checkbox" checked> Đăng luôn, không chờ duyệt</label>
+    <span>Nghỉ giữa 2 bài: <input id="delay" type="number" min="0" max="240" value="15" style="width:64px"> phút</span>
+  </div>
+  <div class="row">
+    <button id="start">Bắt đầu đăng</button>
+    <button id="stop" class="alt" disabled>Dừng</button>
+  </div>
+  <div id="error"></div>
+</div>
+
+<div id="note"></div>
+<div id="reply" class="card" hidden>
+  <label for="msg">Trả lời Claude</label>
+  <textarea id="msg" rows="2"></textarea>
+  <div class="row">
+    <button id="ok">Duyệt: đăng</button>
+    <button id="send" class="alt">Gửi câu trả lời</button>
+    <button id="skip" class="alt">Bỏ qua tin này</button>
+  </div>
+</div>
+<div id="jobs"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const LABEL = {CHO:"Đang chờ",DANG_CHAY:"Đang chạy",DA_DANG:"Đã đăng",CHO_DUYET:"Chờ duyệt",CAN_HOI:"Cần bạn trả lời",BI_CHAN:"Bị chặn",BO_QUA:"Đã bỏ qua"};
+let picked = [];
+$("page").value = localStorage.getItem("page") || "";
+
+function addFiles(list){
+  for (const f of list) if (f.name.toLowerCase().endsWith(".docx")) picked.push(f);
+  $("list").replaceChildren(...picked.map(f => Object.assign(document.createElement("li"), {textContent: f.name})));
+}
+$("files").onchange = e => { picked = []; addFiles(e.target.files); };
+$("drop").ondragover = e => { e.preventDefault(); $("drop").classList.add("over"); };
+$("drop").ondragleave = () => $("drop").classList.remove("over");
+$("drop").ondrop = e => { e.preventDefault(); $("drop").classList.remove("over"); addFiles(e.dataTransfer.files); };
+
+const read = f => new Promise((ok, err) => {
+  const r = new FileReader();
+  r.onload = () => ok({name: f.name, data: r.result.split(",")[1]});
+  r.onerror = err;
+  r.readAsDataURL(f);
+});
+
+async function post(path, body = {}){
+  $("error").textContent = "";
+  const res = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body)});
+  if (!res.ok) $("error").textContent = (await res.json()).error;
+  refresh();
+  return res.ok;
+}
+
+$("start").onclick = async () => {
+  localStorage.setItem("page", $("page").value);
+  const auto = $("auto").checked;
+  if (auto && picked.length && !confirm(`Đăng công khai ${picked.length} tin lên Page và các nhóm mà không chờ duyệt?`)) return;
+  $("start").disabled = true;
+  await post("/api/start", {files: await Promise.all(picked.map(read)), page: $("page").value, auto, delay: +$("delay").value});
+};
+$("stop").onclick = () => post("/api/stop");
+$("ok").onclick = () => post("/api/reply", {message: "đăng"});
+$("send").onclick = async () => { if (await post("/api/reply", {message: $("msg").value})) $("msg").value = ""; };
+$("skip").onclick = () => post("/api/skip");
+
+let last = "";
+async function refresh(){
+  let s;
+  try { s = await (await fetch("/api/state")).json(); }
+  catch { $("error").textContent = "Mất kết nối với server."; return; }
+  $("start").disabled = s.running;
+  $("stop").disabled = !s.running;
+  const paused = s.jobs.find(j => ["CHO_DUYET","CAN_HOI","BI_CHAN"].includes(j.status));
+  $("reply").hidden = s.running || !paused;
+  $("ok").hidden = !paused || paused.status !== "CHO_DUYET";
+  $("note").textContent = s.next_at ? "Bài tiếp theo lúc " + new Date(s.next_at * 1000).toLocaleTimeString("vi-VN") : s.note;
+  const snapshot = JSON.stringify(s.jobs);
+  if (snapshot === last) return;
+  last = snapshot;
+  const open = [...$("jobs").querySelectorAll("details")].map(d => d.open);
+  $("jobs").replaceChildren(...s.jobs.map((j, i) => {
+    const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text || "", className: cls || ""});
+    const card = el("div", "", "card");
+    card.append(el("span", LABEL[j.status], "badge " + j.status), el("b", j.name));
+    if (j.reply && j.status !== "DANG_CHAY") card.append(el("pre", j.reply));
+    if (j.log.length) {
+      const d = el("details"); d.open = open[i] ?? j.status === "DANG_CHAY";
+      d.append(el("summary", "Nhật ký"), el("pre", j.log.join("\n")));
+      card.append(d);
+    }
+    return card;
+  }));
+}
+refresh();
+setInterval(refresh, 2000);
+</script>
+</body>
+</html>
