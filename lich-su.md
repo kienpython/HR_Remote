@@ -124,3 +124,18 @@
   7. VIỆC LÀM NHÂN VIÊN KINH DOANH HÀ NỘI
   8. Tuyển Dụng Nhân Viên Kinh Doanh Tại Hà Nội ✅
   9. Tuyển dụng nhân viên kinh doanh khu vực Hà Nội
+
+## 2026-12-30 — Trưởng phòng Kinh doanh Du lịch (Cầu Giấy, Hà Nội)
+- Trạng thái: Claude đã đăng lên Page Job Connect VN
+- Bài viết: jobs/20261230-071908/01/bai-dang.md
+- Link: chưa lấy được, mở bài trên Page để sao chép (đăng lúc 07:22 ngày 30/12/2026)
+- Nhóm (9 nhóm đã chọn khi đăng; Facebook đã báo đăng chéo lên nhóm 1, 6, 7, 8, 9; chưa thấy thông báo của nhóm 2, 3, 4, 5):
+  1. Tuyển Dụng Trưởng Phòng Kinh Doanh
+  2. Tuyển dụng Sale - Leader Sale- Trưởng phòng Kinh Doanh
+  3. Tuyển Dụng Trưởng Nhóm Trưởng phòng Quản Lý kinh doanh
+  4. TUYỂN DỤNG TRƯỞNG NHÓM /TRƯỞNG PHÒNG KINH DOANH
+  5. TUYỂN DỤNG GIÁM ĐỐC TRƯỞNG PHÒNG QUẢN LÝ TRƯỞNG NHÓM KINH DOANH
+  6. TUYỂN DỤNG GIÁM ĐỐC DOANH NGHIỆP, TRƯỞNG PHÒNG, TRƯỞNG NHÓM KINH DOANH
+  7. VIỆC LÀM Nhân viên kinh doanh/Sales/Leader Sales CHẤT LƯỢNG
+  8. Việc làm Kinh Doanh Sale Marketing Telesales CSKH tại Hà Nội
+  9. VIỆC LÀM NHÂN VIÊN KINH DOANH - SALES HÀ NỘI

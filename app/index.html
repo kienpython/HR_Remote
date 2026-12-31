@@ -20,6 +20,12 @@
   .DANG_CHAY{background:#dbeafe}.DA_DANG{background:#d1fadf}.CHO_DUYET,.CAN_HOI{background:#fff1c2}.BI_CHAN{background:#ffd9d6}
   pre{white-space:pre-wrap;word-break:break-word;background:#f0f2f5;border-radius:6px;padding:10px;max-height:320px;overflow:auto;font-size:13px}
   #error{color:#c0271b}
+  #library{max-height:260px;overflow:auto}
+  #library label{font-weight:400}
+  #library small{color:#65676b}
+  #library div{display:flex;gap:10px;align-items:start;justify-content:space-between;margin-bottom:6px}
+  #library label{margin:0}
+  #library button{padding:2px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -30,6 +36,8 @@
   <label id="drop">Bấm để chọn hoặc kéo thả nhiều file vào đây
     <input id="files" type="file" accept=".docx" multiple hidden></label>
   <ul id="list"></ul>
+  <label>Hoặc tích JD đã lưu để đăng lại (không cần upload lại)</label>
+  <div id="library"></div>
   <label for="page">2. Link Facebook Page</label>
   <input id="page" type="url" placeholder="https://www.facebook.com/profile.php?id=...">
   <div class="row">
@@ -59,6 +67,28 @@
 const $ = id => document.getElementById(id);
 const LABEL = {CHO:"Đang chờ",DANG_CHAY:"Đang chạy",DA_DANG:"Đã đăng",CHO_DUYET:"Chờ duyệt",CAN_HOI:"Cần bạn trả lời",BI_CHAN:"Bị chặn",BO_QUA:"Đã bỏ qua"};
 let picked = [];
+const ticked = new Set();
+async function loadLibrary(){
+  const items = await (await fetch("/api/library")).json();
+  if (!items.length) { $("library").textContent = "Chưa có JD nào."; return; }
+  $("library").replaceChildren(...items.map(it => {
+    const label = document.createElement("label");
+    const box = Object.assign(document.createElement("input"), {type: "checkbox", checked: ticked.has(it.id)});
+    box.onchange = () => box.checked ? ticked.add(it.id) : ticked.delete(it.id);
+    const info = it.dates.length
+      ? ` — đã đăng ${it.dates.length} lần, gần nhất ${it.dates.at(-1)}, ${it.groups} nhóm`
+      : " — chưa đăng";
+    label.append(box, " " + it.name, Object.assign(document.createElement("small"), {textContent: info}));
+    const del = Object.assign(document.createElement("button"), {type: "button", className: "alt", textContent: "Xóa"});
+    del.onclick = async () => {
+      if (!confirm(`Xóa «${it.name}» khỏi danh sách JD đã lưu?`)) return;
+      if (await post("/api/delete", {id: it.id})) { ticked.delete(it.id); loadLibrary(); }
+    };
+    const row = document.createElement("div");
+    row.append(label, del);
+    return row;
+  }));
+}
 $("page").value = localStorage.getItem("page") || "";
 
 function addFiles(list){
@@ -88,9 +118,11 @@ async function post(path, body = {}){
 $("start").onclick = async () => {
   localStorage.setItem("page", $("page").value);
   const auto = $("auto").checked;
-  if (auto && picked.length && !confirm(`Đăng công khai ${picked.length} tin lên Page và các nhóm mà không chờ duyệt?`)) return;
+  const count = picked.length + ticked.size;
+  if (auto && count && !confirm(`Đăng công khai ${count} tin lên Page và các nhóm mà không chờ duyệt?`)) return;
   $("start").disabled = true;
-  await post("/api/start", {files: await Promise.all(picked.map(read)), page: $("page").value, auto, delay: +$("delay").value});
+  const ok = await post("/api/start", {files: await Promise.all(picked.map(read)), ids: [...ticked], page: $("page").value, auto, delay: +$("delay").value});
+  if (ok) { picked = []; ticked.clear(); addFiles([]); $("files").value = ""; loadLibrary(); }
 };
 $("stop").onclick = () => post("/api/stop");
 $("ok").onclick = () => post("/api/reply", {message: "đăng"});
@@ -111,6 +143,7 @@ async function refresh(){
   const snapshot = JSON.stringify(s.jobs);
   if (snapshot === last) return;
   last = snapshot;
+  loadLibrary();
   const open = [...$("jobs").querySelectorAll("details")].map(d => d.open);
   $("jobs").replaceChildren(...s.jobs.map((j, i) => {
     const el = (tag, text, cls) => Object.assign(document.createElement(tag), {textContent: text || "", className: cls || ""});

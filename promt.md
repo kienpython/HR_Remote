@@ -28,7 +28,7 @@ Chrome đã đăng nhập Facebook sẵn. Khi mình yêu cầu đăng tin, làm 
 
 ## Bước 4: Kiểm tra rồi đăng
 - Khi tin nhắn yêu cầu của mình có ghi "đăng luôn" thì tự bấm "Đăng", không cần chờ duyệt. Không ghi thì dừng lại chờ mình trả lời "đăng".
-- Trước khi bấm, kiểm tra lại: đúng tư cách Page; bài trên màn hình khớp bai-dang.md; số Zalo ghi đúng 0836759850; không có số điện thoại hay Zalo nào khác, email, tiêu đề email, tên công ty; nhóm đã chọn đúng; chưa đăng trùng (xem lich-su.md).
+- Trước khi bấm, kiểm tra lại: đúng tư cách Page; bài trên màn hình khớp bai-dang.md; số Zalo ghi đúng 0836759850; không có số điện thoại hay Zalo nào khác, email, tiêu đề email, tên công ty; nhóm đã chọn đúng; chưa đăng trùng (xem lich-su.md; trừ khi mình yêu cầu đăng lại).
 - Dừng lại hỏi mình, không tự đăng, nếu: một trong các kiểm tra trên không đạt, hoặc JD mâu thuẫn/thiếu về vị trí, lương hay địa điểm.
 - Nếu mình yêu cầu hẹn giờ, đặt trong "Lựa chọn lịch đăng" rồi kiểm tra xem các nhóm còn được chọn không. Không hẹn được mà vẫn giữ nhóm thì dừng lại hỏi mình.
 - Không bật "Quảng bá bài viết". Nếu sau khi bấm "Đăng" hiện gợi ý thêm nút "Gọi ngay" thì chọn "Lúc khác".
